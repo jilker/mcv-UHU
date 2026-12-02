@@ -1,0 +1,16 @@
+%YAML 1.2
+---
+imageWidth: 480
+imageHeight: 640
+cameraMatrix: !!opencv-matrix
+   rows: 3
+   cols: 3
+   dt: d
+   data: [ 1525.9000000000005, 4.2632564145606011e-14,
+       232.13000000000005, 0., 1520.4000000000001, 302.31999999999988,
+       0., 0., 1. ]
+distCoeffs: !!opencv-matrix
+   rows: 1
+   cols: 5
+   dt: d
+   data: [ 0., 0., 0., 0., 0. ]

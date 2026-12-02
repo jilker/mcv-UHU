@@ -1,0 +1,78 @@
+GUIA RAPIDA: RECONSTRUCCION CON COLMAP (GUI)
+============================================
+
+0. Instalar y abrir COLMAP
+--------------------------
+  En el contenedor (solo reconstruccion dispersa, sin CUDA):
+    ./descargar_colmap.sh
+    ./colmap.sh gui
+
+  En el host con GPU NVIDIA (permite tambien la reconstruccion densa):
+    ./descargar_colmap_host.sh
+    tools_host/env/bin/colmap gui
+
+  Todo lo que se descarga queda dentro de esta carpeta (tools/ o tools_host/).
+
+
+1. Crear el proyecto
+--------------------
+  File > New project
+    Database : salida/<dataset>/database.db   (pulsa New)
+    Images   : ../../data/<dataset>            (pulsa Select)
+  Pulsa Save.
+
+
+2. Extraer caracteristicas
+--------------------------
+  Processing > Feature extraction
+    Camera model      : PINHOLE
+    Shared for all images : activado (todas las imagenes son de la misma camara)
+    Custom parameters     : activado, y escribe los parametros de la tabla del apartado 7
+  Pulsa Extract.
+
+
+3. Emparejar
+------------
+  Processing > Feature matching
+    Pestana Exhaustive (empareja todos los pares, con pocas imagenes es lo mejor)
+  Pulsa Run.
+
+  Para ver los emparejamientos: Processing > Database management, elige una imagen, Overlapping images y
+  Show matches.
+
+
+4. Reconstruccion dispersa
+--------------------------
+  Reconstruction > Start reconstruction
+  Se ven las camaras y los puntos 3D anadiendose una a una.
+
+  Para que no modifique la K que has dado: Reconstruction > Reconstruction options, pestana Bundle,
+  desactiva refine_focal_length, refine_principal_point y refine_extra_params, ANTES de Start reconstruction.
+
+  Para guardarla: File > Export model (elige una carpeta vacia, por ejemplo salida/<dataset>/sparse).
+
+
+5. Reconstruccion densa (necesita CUDA, solo en el host)
+--------------------------------------------------------
+  Reconstruction > Dense reconstruction
+    Workspace : salida/<dataset>/dense   (Select)
+  Pulsa los botones en este orden:
+    Undistortion : prepara las imagenes y las camaras
+    Stereo       : calcula un mapa de profundidad por imagen (paso lento)
+    Fusion       : une los mapas en una nube densa
+    Poisson      : genera una malla cerrada y suave a partir de la nube.
+    Delaunay     : otra forma de generar la malla.
+
+
+6. Intrinsecos de los datasets (modelo PINHOLE)
+-----------------------------------------------
+  Copia la columna "Parametros COLMAP" en Custom parameters, tal cual, separada por comas.
+  El orden es fx, fy, cx, cy.
+
+  Dataset          Parametros COLMAP
+  ---------------  -------------------------------------
+  castle           689.87, 691.04, 380.2975, 251.8275
+  fountain         689.87, 691.04, 380.2975, 251.8275
+  herzjesu         689.87, 691.04, 380.2975, 251.8275
+  south_building   639.92, 639.92, 384.125, 288.125
+  temple           1525.9, 1520.4, 232.63, 302.82
